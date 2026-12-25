@@ -8,7 +8,7 @@ import { VolunteerApplicationForm } from "@/components/volunteer-application-for
 import type { VolunteerOpening } from "@/content/volunteer";
 import { cn } from "@/lib/utils";
 
-const ROLE_TYPE = "Unpaid volunteer";
+const ROLE_TYPE = "Volunteer";
 
 /** One grid for the column labels and every row, so the columns line up on wide screens. */
 const BOARD_ROW = "lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_16rem] lg:items-center lg:gap-8";
