@@ -166,7 +166,7 @@ export type Executive = { name: string; role: string; portrait?: string };
 
 export const EXECUTIVE_TEAM: readonly Executive[] = [
   { name: "Samir Sidat", role: "Chief Executive Officer", portrait: "/media/team/samir.webp" },
-  { name: "Eyad Abdelhady", role: "Co-Chief Operating Officer", portrait: "/media/team/eyad.webp" },
+  { name: "Eyad Abdelhady", role: "Chief Operating Officer", portrait: "/media/team/eyad.webp" },
   { name: "Karim Maklad", role: "Chief Financial Officer", portrait: "/media/team/karim.webp" },
   { name: "Bushra Abdullah", role: "Chief People Officer", portrait: "/media/team/bushra.webp" },
   { name: "Mikhail Wijanarko", role: "Chief Technology Officer", portrait: "/media/team/mikhail.webp" },
