@@ -1,7 +1,7 @@
 # Follow the repository rules
 
 This repository contains the IHSAAN public website at `https://ihsaan.network`.
-The private member portal lives in `ihsaan-fosis/member-platform`.
+The private member portal lives in `ihsaannetwork/member-platform`.
 Read the [product context](docs/context.md) for the boundary between them.
 
 ## Follow the contributor workflow
@@ -23,7 +23,7 @@ Follow the remaining rules and the contributor guide instead.
 ## GitHub account
 
 Maintainers only. Use `ihsaan-fosis` for authorized maintainer Git and `gh`
-operations in `ihsaan-fosis/public-website`.
+operations in `ihsaannetwork/public-website`. The old `ihsaan-fosis/public-website` URL redirects to the current repository.
 
 Before remote Git operations, select and check the account:
 
@@ -105,13 +105,11 @@ similarly named personal profiles on a maintainer machine (`mikhailspeaks`,
 `techfosis`) do not have access to IHSAAN resources and fail with access
 errors.
 
-- **Convex:** profile `ihsaan` (`~/.convex/profiles/ihsaan.json`), team
-  `tech-ihsaan`, project `member-platform`. The active config
-  (`~/.convex/config.json`) must match that profile before any Convex command,
-  for example when seeding events into the member platform:
+- **Convex:** native account `ihsaan`, team `tech-ihsaan`, project `member-platform`. Use Convex CLI 1.50.0 or later. Select and verify the account from this directory before authorised Convex work:
 
   ```bash
-  cmp -s ~/.convex/config.json ~/.convex/profiles/ihsaan.json && echo ihsaan
+  convex account select ihsaan
+  convex login status
   ```
 
   Deployments: production `glad-oyster-29.convex.cloud` (the `CONVEX_URL` in
