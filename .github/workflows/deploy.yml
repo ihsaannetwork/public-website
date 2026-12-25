@@ -43,7 +43,7 @@ jobs:
 
   deploy:
     needs: checks
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'ihsaan-fosis/public-website'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'ihsaannetwork/public-website'
     runs-on: ubuntu-latest
 
     concurrency:
