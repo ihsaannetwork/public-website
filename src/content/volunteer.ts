@@ -1,3 +1,5 @@
+import type { Attachments, RoleQuestion } from "@/lib/volunteer-application";
+
 export type VolunteerOpening = {
   slug: string;
   title: string;
@@ -6,6 +8,10 @@ export type VolunteerOpening = {
   location: string;
   /** Plain text. Blank lines separate paragraphs. When absent, the board shows no description button. */
   description?: string;
+  /** The application questions for this role, in the order asked. */
+  questions?: RoleQuestion[];
+  /** Absent means the CV, LinkedIn link and portfolio are all required. */
+  attachments?: Attachments;
 };
 
 const CONTENT_DESIGNER_DESCRIPTION = [

@@ -2,9 +2,9 @@ const MAX_BODY_BYTES = 64 * 1024;
 
 export class BodyTooLargeError extends Error {}
 
-export async function readJsonBody(request: Request): Promise<unknown> {
+export async function readJsonBody(request: Request, maxBytes = MAX_BODY_BYTES): Promise<unknown> {
   const declared = Number(request.headers.get("Content-Length"));
-  if (declared > MAX_BODY_BYTES) {
+  if (declared > maxBytes) {
     await request.body?.cancel();
     throw new BodyTooLargeError();
   }
@@ -16,7 +16,7 @@ export async function readJsonBody(request: Request): Promise<unknown> {
     const { done, value } = await reader.read();
     if (done) break;
     received += value.byteLength;
-    if (received > MAX_BODY_BYTES) {
+    if (received > maxBytes) {
       await reader.cancel();
       throw new BodyTooLargeError();
     }

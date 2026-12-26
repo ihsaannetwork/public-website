@@ -2,6 +2,7 @@ import { ConvexHttpClient } from "convex/browser";
 import { makeFunctionReference } from "convex/server";
 import { z } from "zod";
 import { VOLUNTEER_OPENINGS, type VolunteerOpening } from "@/content/volunteer";
+import { attachmentsSchema, roleQuestionSchema } from "@/lib/volunteer-application";
 
 const FETCH_TIMEOUT_MS = 3000;
 
@@ -16,6 +17,8 @@ const rolesSchema = z.array(
     availability: z.string(),
     location: z.string(),
     description: z.string().optional(),
+    questions: z.array(roleQuestionSchema).optional(),
+    attachments: attachmentsSchema.optional(),
   }),
 );
 

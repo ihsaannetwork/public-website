@@ -1,18 +1,23 @@
 import { ConvexHttpClient } from "convex/browser";
 import { ConvexError } from "convex/values";
 import { makeFunctionReference } from "convex/server";
-import type { VolunteerApplicationFields } from "@/lib/volunteer-application";
+import type { RoleAnswer, VolunteerApplicationFields } from "@/lib/volunteer-application";
 
 const TIMEOUT_MS = 10_000;
 
 type UploadUrls = { cvUploadUrl: string; portfolioUploadUrl: string };
 
-type SubmitArgs = Omit<VolunteerApplicationFields, "canCommit"> & {
+type SubmitArgs = VolunteerApplicationFields & {
   secret: string;
   roleSlug: string;
-  canCommit: boolean;
-  cvStorageId: string;
-  portfolioStorageId: string;
+  cvStorageId?: string;
+  portfolioStorageId?: string;
+  answers?: RoleAnswer[];
+  whyJoin?: string;
+  contentDesignExperience?: string;
+  communication?: string;
+  socialMediaIdea?: string;
+  canCommit?: boolean;
 };
 
 // The member platform owns these mutations. Both check the shared secret before they do anything.

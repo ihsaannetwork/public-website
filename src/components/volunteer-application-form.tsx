@@ -1,16 +1,22 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { buttonClassName } from "@/components/ui";
 import { FIELD, FIELD_ERROR, LABEL, TurnstileField } from "@/components/contact-form";
+import { RoleQuestionField, initialAnswer } from "@/components/role-question-field";
 import { CONTACT_EMAIL } from "@/content/site";
 import {
   CV_MAX_BYTES,
+  DEFAULT_ATTACHMENTS,
   HEARD_ABOUT_OPTIONS,
   PORTFOLIO_MAX_BYTES,
   volunteerApplicationFieldsSchema,
   wordCount,
+  type Attachments,
+  type RoleAnswer,
+  type RoleQuestion,
 } from "@/lib/volunteer-application";
 
 type Status =
@@ -24,7 +30,7 @@ type Errors = Record<string, string>;
 const HEARD_OTHER = "Other";
 const FILE_FIELD = `${FIELD} file:mr-3 file:rounded-full file:border-0 file:bg-ink/10 file:px-3 file:py-1 file:text-[13px] file:font-semibold file:text-ink`;
 
-function Field({ id, label, error, hint, children }: { id: string; label: string; error?: string; hint?: ReactNode; children: ReactNode }) {
+function Field({ id, label, error, hint, children }: { id: string; label: ReactNode; error?: string; hint?: ReactNode; children: ReactNode }) {
   return (
     <div>
       <label htmlFor={id} className={LABEL}>
@@ -58,24 +64,6 @@ function Choice({ legend, name, error, options }: { legend: string; name: string
   );
 }
 
-function Answer({ id, label, maxWords, error }: { id: string; label: string; maxWords: number; error?: string }) {
-  const [words, setWords] = useState(0);
-  return (
-    <Field id={id} label={label} error={error} hint={`${words} of ${maxWords} words`}>
-      <textarea
-        id={id}
-        name={id}
-        rows={4}
-        required
-        onChange={(event) => setWords(wordCount(event.target.value))}
-        aria-invalid={Boolean(error)}
-        aria-describedby={error ? `${id}-error` : undefined}
-        className={FIELD}
-      />
-    </Field>
-  );
-}
-
 async function upload(url: string, file: File): Promise<string> {
   const response = await fetch(url, {
     method: "POST",
@@ -91,10 +79,22 @@ async function upload(url: string, file: File): Promise<string> {
 async function postJson(path: string, body: unknown) {
   const response = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const data = (await response.json().catch(() => ({}))) as { error?: string; fields?: Errors; cvUploadUrl?: string; portfolioUploadUrl?: string };
-  return { ok: response.ok, data };
+  return { ok: response.ok, status: response.status, data };
 }
 
-export function VolunteerApplicationForm({ roleSlug }: { roleSlug: string }) {
+const optionalMark = <span className="font-normal text-ink/65"> (optional)</span>;
+
+export function VolunteerApplicationForm({
+  roleSlug,
+  questions = [],
+  attachments = DEFAULT_ATTACHMENTS,
+}: {
+  roleSlug: string;
+  questions?: RoleQuestion[];
+  attachments?: Attachments;
+}) {
+  const router = useRouter();
+  const [answers, setAnswers] = useState<Record<string, RoleAnswer["answer"]>>({});
   const [status, setStatus] = useState<Status>({ state: "idle" });
   const [errors, setErrors] = useState<Errors>({});
   const [turnstileToken, setTurnstileToken] = useState("");
@@ -125,28 +125,35 @@ export function VolunteerApplicationForm({ roleSlug }: { roleSlug: string }) {
       phone: text("phone"),
       city: text("city"),
       linkedinUrl: text("linkedinUrl"),
-      whyJoin: text("whyJoin"),
-      contentDesignExperience: text("contentDesignExperience"),
-      communication: text("communication"),
-      socialMediaIdea: text("socialMediaIdea"),
-      canCommit: text("canCommit"),
       heardAbout: heard,
     });
 
-    const cv = form.get("cv");
-    const portfolio = form.get("portfolio");
+    // A field the role does not ask for is not in the form, so it reads as empty.
+    const chosen = (name: string) => {
+      const file = form.get(name);
+      return file instanceof File && file.size > 0 ? file : null;
+    };
+    const cv = chosen("cv");
+    const portfolio = chosen("portfolio");
     const found: Errors = {};
     if (!parsed.success) {
       for (const issue of parsed.error.issues) found[String(issue.path[0] === "heardAbout" && heardAbout === HEARD_OTHER ? "heardAboutOther" : issue.path[0])] ??= issue.message;
     }
-    if (!(cv instanceof File) || cv.size === 0) found.cv = "Upload your CV as a PDF.";
-    else if (cv.type !== "application/pdf") found.cv = "The CV must be a PDF.";
-    else if (cv.size > CV_MAX_BYTES) found.cv = "The CV must be 10 MB or smaller.";
-    if (!(portfolio instanceof File) || portfolio.size === 0) found.portfolio = "Attach your portfolio or other work.";
-    else if (portfolio.size > PORTFOLIO_MAX_BYTES) found.portfolio = "The portfolio must be 100 MB or smaller.";
+    if (attachments.linkedin === "required" && !text("linkedinUrl").trim()) found.linkedinUrl = "Enter the full link, starting with https://";
+    if (!cv && attachments.cv === "required") found.cv = "Upload your CV as a PDF.";
+    else if (cv && cv.type !== "application/pdf") found.cv = "The CV must be a PDF.";
+    else if (cv && cv.size > CV_MAX_BYTES) found.cv = "The CV must be 10 MB or smaller.";
+    if (!portfolio && attachments.portfolio === "required") found.portfolio = "Attach your portfolio or other work.";
+    else if (portfolio && portfolio.size > PORTFOLIO_MAX_BYTES) found.portfolio = "The portfolio must be 100 MB or smaller.";
+    const roleAnswers = questions.map((question) => ({ questionId: question.id, answer: answers[question.id] ?? initialAnswer(question) }));
+    questions.forEach((question, index) => {
+      const { answer } = roleAnswers[index];
+      if (question.required && (Array.isArray(answer) ? answer.length === 0 : !answer.trim())) found[question.id] = "Answer this question.";
+      else if (question.maxWords && !Array.isArray(answer) && wordCount(answer) > question.maxWords) found[question.id] = `Keep this to ${question.maxWords} words or fewer.`;
+    });
     if (!turnstileToken) found.turnstileToken = "Complete the security check.";
 
-    if (!parsed.success || Object.keys(found).length > 0 || !(cv instanceof File) || !(portfolio instanceof File)) {
+    if (!parsed.success || Object.keys(found).length > 0) {
       setErrors(found);
       setStatus({ state: "error", message: "Check the highlighted fields." });
       return;
@@ -154,22 +161,37 @@ export function VolunteerApplicationForm({ roleSlug }: { roleSlug: string }) {
 
     setErrors({});
     try {
-      setStatus({ state: "sending", step: "Checking" });
-      const urls = await postJson("/api/volunteer-application/upload-urls", { turnstileToken, website: text("website") });
-      if (!urls.ok || !urls.data.cvUploadUrl || !urls.data.portfolioUploadUrl) {
-        fail(urls.data.error ?? "Your application could not be sent.", urls.data.fields);
-        return;
+      let cvStorageId: string | undefined;
+      let portfolioStorageId: string | undefined;
+      if (cv || portfolio) {
+        setStatus({ state: "sending", step: "Checking" });
+        const urls = await postJson("/api/volunteer-application/upload-urls", { turnstileToken, website: text("website") });
+        if (!urls.ok || !urls.data.cvUploadUrl || !urls.data.portfolioUploadUrl) {
+          fail(urls.data.error ?? "Your application could not be sent.", urls.data.fields);
+          return;
+        }
+        setStatus({ state: "sending", step: "Uploading your files" });
+        [cvStorageId, portfolioStorageId] = await Promise.all([
+          cv ? upload(urls.data.cvUploadUrl, cv) : undefined,
+          portfolio ? upload(urls.data.portfolioUploadUrl, portfolio) : undefined,
+        ]);
       }
 
-      setStatus({ state: "sending", step: "Uploading your files" });
-      const [cvStorageId, portfolioStorageId] = await Promise.all([
-        upload(urls.data.cvUploadUrl, cv),
-        upload(urls.data.portfolioUploadUrl, portfolio),
-      ]);
-
       setStatus({ state: "sending", step: "Sending" });
-      const result = await postJson("/api/volunteer-application", { ...parsed.data, roleSlug, cvStorageId, portfolioStorageId, website: text("website") });
+      const result = await postJson("/api/volunteer-application", {
+        ...parsed.data,
+        roleSlug,
+        cvStorageId,
+        portfolioStorageId,
+        // The upload step spends the security check, so send it only when there was no upload.
+        turnstileToken: cv || portfolio ? undefined : turnstileToken,
+        answers: roleAnswers,
+        website: text("website"),
+      });
       if (!result.ok) {
+        // A refusal can mean staff edited the role's questions, so load them again. Typed answers stay.
+        // A closed role is left on screen, because reloading would remove the dialog and its message.
+        if (result.status === 422 && result.data.error !== "This role is not open") router.refresh();
         fail(result.data.error ?? "Your application could not be sent.", result.data.fields);
         return;
       }
@@ -194,7 +216,9 @@ export function VolunteerApplicationForm({ roleSlug }: { roleSlug: string }) {
 
   return (
     <form onSubmit={submit} noValidate className="grid gap-5">
-      <p className="text-[13px] text-ink/65">All fields are required.</p>
+      <p className="text-[13px] text-ink/65">
+        {questions.some((question) => !question.required) || Object.values(attachments).includes("optional") ? "All fields are required unless marked optional." : "All fields are required."}
+      </p>
 
       <Field id="fullName" label="What is your full name?" error={errors.fullName}>
         <input id="fullName" name="fullName" type="text" autoComplete="name" required aria-invalid={Boolean(errors.fullName)} aria-describedby={errors.fullName ? "fullName-error" : undefined} className={FIELD} />
@@ -222,33 +246,33 @@ export function VolunteerApplicationForm({ roleSlug }: { roleSlug: string }) {
         <input id="city" name="city" type="text" autoComplete="address-level2" required aria-invalid={Boolean(errors.city)} aria-describedby={errors.city ? "city-error" : undefined} className={FIELD} />
       </Field>
 
-      <Field id="cv" label="Please upload your CV as a PDF" hint="PDF only. Maximum 10 MB." error={errors.cv}>
-        <input id="cv" name="cv" type="file" accept="application/pdf" required aria-invalid={Boolean(errors.cv)} aria-describedby={errors.cv ? "cv-error" : undefined} className={FILE_FIELD} />
-      </Field>
+      {attachments.cv === "off" ? null : (
+        <Field id="cv" label={<>Please upload your CV as a PDF{attachments.cv === "optional" ? optionalMark : null}</>} hint="PDF only. Maximum 10 MB." error={errors.cv}>
+          <input id="cv" name="cv" type="file" accept="application/pdf" required={attachments.cv === "required"} aria-invalid={Boolean(errors.cv)} aria-describedby={errors.cv ? "cv-error" : undefined} className={FILE_FIELD} />
+        </Field>
+      )}
 
-      <Field id="linkedinUrl" label="Please include a link to your LinkedIn profile" error={errors.linkedinUrl}>
-        <input id="linkedinUrl" name="linkedinUrl" type="url" inputMode="url" required placeholder="https://" aria-invalid={Boolean(errors.linkedinUrl)} aria-describedby={errors.linkedinUrl ? "linkedinUrl-error" : undefined} className={FIELD} />
-      </Field>
+      {attachments.linkedin === "off" ? null : (
+        <Field id="linkedinUrl" label={<>Please include a link to your LinkedIn profile{attachments.linkedin === "optional" ? optionalMark : null}</>} error={errors.linkedinUrl}>
+          <input id="linkedinUrl" name="linkedinUrl" type="url" inputMode="url" required={attachments.linkedin === "required"} placeholder="https://" aria-invalid={Boolean(errors.linkedinUrl)} aria-describedby={errors.linkedinUrl ? "linkedinUrl-error" : undefined} className={FIELD} />
+        </Field>
+      )}
 
-      <Answer id="whyJoin" label="Why do you want to join the IHSAAN team?" maxWords={150} error={errors.whyJoin} />
-      <Answer id="contentDesignExperience" label="Tell us briefly about your content design experience and how it relates to this role." maxWords={150} error={errors.contentDesignExperience} />
+      {attachments.portfolio === "off" ? null : (
+        <Field id="portfolio" label={<>Please attach your portfolio or any work you would like us to see{attachments.portfolio === "optional" ? optionalMark : null}</>} hint="Any file type. Maximum 100 MB." error={errors.portfolio}>
+          <input id="portfolio" name="portfolio" type="file" required={attachments.portfolio === "required"} aria-invalid={Boolean(errors.portfolio)} aria-describedby={errors.portfolio ? "portfolio-error" : undefined} className={FILE_FIELD} />
+        </Field>
+      )}
 
-      <Field id="portfolio" label="Please attach your portfolio or any work that you have designed" hint="Any file type. Maximum 100 MB." error={errors.portfolio}>
-        <input id="portfolio" name="portfolio" type="file" required aria-invalid={Boolean(errors.portfolio)} aria-describedby={errors.portfolio ? "portfolio-error" : undefined} className={FILE_FIELD} />
-      </Field>
-
-      <Answer id="communication" label="What do you think good communication within a team looks like and how would you contribute to this?" maxWords={100} error={errors.communication} />
-      <Answer id="socialMediaIdea" label="What is one way you think IHSAAN could improve its social media presence or audience engagement?" maxWords={100} error={errors.socialMediaIdea} />
-
-      <Choice
-        legend="Can you dedicate 3-4 hours a week to this role?"
-        name="canCommit"
-        error={errors.canCommit}
-        options={[
-          { value: "yes", label: "Yes" },
-          { value: "no", label: "No" },
-        ]}
-      />
+      {questions.map((question) => (
+        <RoleQuestionField
+          key={question.id}
+          question={question}
+          value={answers[question.id] ?? initialAnswer(question)}
+          onChange={(value) => setAnswers((current) => ({ ...current, [question.id]: value }))}
+          error={errors[question.id]}
+        />
+      ))}
 
       <div>
         <label htmlFor="heardAbout" className={LABEL}>

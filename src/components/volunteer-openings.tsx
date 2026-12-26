@@ -233,7 +233,7 @@ function OpeningRow({ opening, index, large, active }: { opening: VolunteerOpeni
           </DialogHeader>
           <div className="grid min-h-0 gap-6 overflow-y-auto px-6 py-4 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-8">
             <Facts opening={opening} />
-            <VolunteerApplicationForm roleSlug={opening.slug} />
+            <VolunteerApplicationForm roleSlug={opening.slug} questions={opening.questions} attachments={opening.attachments} />
           </div>
         </DialogContent>
       </Dialog>
