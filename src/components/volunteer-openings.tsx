@@ -51,6 +51,9 @@ type DescriptionSection = {
 
 const LIST_SECTION_TITLES = new Set(["key responsibilities", "success metrics"]);
 
+/** A line written wholly in Arabic, so it can be set right to left on its own line. */
+const ARABIC_LINE = /^(?=.*\p{Script=Arabic})[\p{Script=Arabic}\p{M}\p{P}\s]+$/u;
+
 function isSectionHeading(block: string) {
   return block.length < 40 && !/[.!?]$/.test(block);
 }
@@ -80,7 +83,8 @@ function parseRoleDescription(description: string): DescriptionSection[] {
       };
       continue;
     }
-    current.items.push(block);
+    // A single line break in the portal text is intentional: one paragraph or list item per line.
+    current.items.push(...block.split("\n").map((line) => line.trim()).filter(Boolean));
   }
   push();
   return sections;
@@ -106,9 +110,15 @@ function RoleDescription({ description }: { description: string }) {
             </ul>
           ) : (
             <div className="space-y-3">
-              {section.items.map((item) => (
-                <p key={item}>{item}</p>
-              ))}
+              {section.items.map((item) =>
+                ARABIC_LINE.test(item) ? (
+                  <p key={item} lang="ar" dir="rtl" className="text-2xl leading-[2] text-ink">
+                    {item}
+                  </p>
+                ) : (
+                  <p key={item}>{item}</p>
+                ),
+              )}
             </div>
           )}
         </section>
