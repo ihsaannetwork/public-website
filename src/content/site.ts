@@ -66,6 +66,9 @@ export const SUPPORT_PAGES: readonly (NavLink & { summary: string; photo: { src:
   },
 ];
 
+/** Its own menu item, so it is left out of the Support us dropdown. */
+const DONATE_LINK: NavLink = { href: "/support/donate", label: "Donate" };
+
 export const NAV_LINKS: readonly NavItem[] = [
   { href: "/about", label: "About", children: ABOUT_PAGES },
   {
@@ -75,7 +78,8 @@ export const NAV_LINKS: readonly NavItem[] = [
   },
   { href: "/impact", label: "Impact" },
   { href: "/resources", label: "Resources" },
-  { href: "/support", label: "Support us", children: SUPPORT_PAGES },
+  { href: "/support", label: "Support us", children: SUPPORT_PAGES.filter(({ href }) => href !== DONATE_LINK.href) },
+  DONATE_LINK,
   { href: "/contact", label: "Contact" },
 ];
 
@@ -154,8 +158,7 @@ export const PROGRAMMES: readonly Programme[] = [
   {
     slug: "mentorship",
     title: "Mentorship",
-    // Card filled with the My Muslim Mentor mark from the member portal (`public/partners/mmm-mark.png`).
-    photo: { src: "/media/mmm-mark-card-v3.webp", alt: "My Muslim Mentor mark", width: 1500, height: 2000 },
+    photo: { src: "/media/mmm-sticker-card-v2.webp", alt: "A My Muslim Mentor sticker on a purple table", width: 1200, height: 1600 },
   },
 ];
 
@@ -324,7 +327,7 @@ export const FAQS: readonly FaqItem[] = [
   {
     question: "What is IHSAAN?",
     answer:
-      "IHSAAN began with a simple belief: every Muslim student deserves equal access to the mentorship, networks and opportunities needed to build a meaningful career. The word Ihsaan means excellence, and we treat striving for the highest standard as a form of devotion to God. Today we work with students across universities in the UK and Ireland.",
+      "IHSAAN began with a simple belief: every Muslim student deserves the opportunity to unlock their dream career. The word Ihsaan means excellence, and we treat striving for the highest standard as a form of devotion to God. Today we work with students across universities in the UK and Ireland.",
   },
   {
     question: "What is the member portal?",

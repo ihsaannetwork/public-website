@@ -12,6 +12,8 @@ function isActive(pathname: string, href: string) {
 }
 
 function itemIsActive(pathname: string, item: NavItem) {
+  // A page with its own menu item does not also light up the section above it.
+  if (NAV_LINKS.some((other) => other !== item && other.href === pathname)) return false;
   if (isActive(pathname, item.href)) return true;
   return item.children?.some((child) => isActive(pathname, child.href)) ?? false;
 }
@@ -34,7 +36,7 @@ export function Wordmark({ className }: { className?: string }) {
 /** One type style for the desktop bar and its dropdowns. */
 const navTextClass = "text-sm font-semibold tracking-[0.08em] whitespace-nowrap uppercase";
 
-const navLinkClass = cn("relative rounded-xl px-2.5 py-2 transition-colors", navTextClass);
+const navLinkClass = cn("relative rounded-xl px-1.5 py-2 transition-colors 2xl:px-2.5", navTextClass);
 
 /** `open` lives in the header so opening one dropdown closes the other instead of stacking them. */
 function DesktopNavItem({
@@ -103,7 +105,7 @@ function DesktopNavItem({
         <Link
           href={item.href}
           scroll={false}
-          aria-current={isActive(pathname, item.href) ? "page" : undefined}
+          aria-current={active && isActive(pathname, item.href) ? "page" : undefined}
           className="px-1"
         >
           {item.label}
@@ -243,7 +245,7 @@ export function SiteHeader() {
           <Wordmark className="h-6 w-auto" />
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 xl:flex">
+        <nav aria-label="Primary" className="hidden items-center xl:flex 2xl:gap-1">
           {NAV_LINKS.map((item) => (
             <DesktopNavItem
               key={item.href}
@@ -260,14 +262,14 @@ export function SiteHeader() {
             href={MEMBER_PORTAL.href}
             external
             tone="ghost"
-            className="whitespace-nowrap max-sm:hidden"
+            className="whitespace-nowrap max-sm:hidden xl:max-2xl:px-4"
           >
             {MEMBER_PORTAL.label}
           </ButtonLink>
           <ButtonLink
             href={GET_INVOLVED.href}
             scroll={false}
-            className="whitespace-nowrap max-sm:hidden"
+            className="whitespace-nowrap max-sm:hidden xl:max-2xl:px-4"
           >
             {GET_INVOLVED.label}
           </ButtonLink>

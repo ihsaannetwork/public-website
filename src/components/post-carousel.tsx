@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { revealDelay, STEP_BUTTON_CLASS } from "@/components/ui";
+import { cn } from "@/lib/utils";
 
 /**
  * The card grid from `sm` up. Below `sm` the cards share one grid cell, so the list keeps the height of the
@@ -12,24 +13,30 @@ export function PostCarousel({
   label,
   noun,
   items,
+  reveal = true,
+  rowGap = "gap-y-12",
 }: {
   label: string;
   /** Singular name for the position count and button labels, such as "article". */
   noun: string;
   items: readonly { key: string; card: ReactNode }[];
+  /** Turn off for a list that mounts after page load, which RevealObserver never sees. */
+  reveal?: boolean;
+  /** Row spacing class for the grid from `sm` up. */
+  rowGap?: string;
 }) {
   const [shown, setShown] = useState(0);
   const step = (delta: number) => setShown((current) => (current + delta + items.length) % items.length);
 
   return (
     <>
-      <ul aria-label={label} className="grid gap-x-4 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      <ul aria-label={label} className={cn("grid gap-x-4 sm:grid-cols-2 lg:grid-cols-3", rowGap)}>
         {items.map(({ key, card }, index) => (
           <li
             key={key}
-            data-reveal
+            data-reveal={reveal || undefined}
             data-active={index === shown}
-            style={revealDelay(index % 3)}
+            style={reveal ? revealDelay(index % 3) : undefined}
             // `className` must not change with `active`: React would drop the `is-visible` class that RevealObserver adds.
             className="min-w-0 [.js_&]:max-sm:[grid-area:1/1] [.js_&]:max-sm:data-[active=false]:invisible"
           >

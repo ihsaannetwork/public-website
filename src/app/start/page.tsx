@@ -5,7 +5,7 @@ import { CountUp } from "@/components/motion";
 import { ClosingCta, GalleryParallax } from "@/components/sections";
 import { ButtonLink, PhotoFrame, PhotoHero, Section, SectionHeading, SectionTitle, revealDelay } from "@/components/ui";
 import { TRACTION } from "@/content/impact";
-import { GET_INVOLVED, MEMBER_PORTAL_SIGNUP, PROFESSIONALS_LINK, PROGRAMMES, type Photo } from "@/content/site";
+import { GET_INVOLVED, MEMBER_PORTAL_SIGNUP, PROGRAMMES, type Photo } from "@/content/site";
 import { cn } from "@/lib/utils";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -95,15 +95,12 @@ export default function GetStartedPage() {
     <div>
       <PhotoHero
         image="/media/gallery/hackathon-team.webp"
-        title={"Turn your degree\ninto a career"}
-        intro="Join IHSAAN's community of Muslim students and graduates."
+        title={"Join the IHSAAN\nmember portal"}
+        intro="Events, mentoring, career resources and application tracking for Muslim students and graduates."
       >
         <div className="flex flex-wrap gap-3">
           <ButtonLink href={MEMBER_PORTAL_SIGNUP.href} external tone="white">
             {SIGN_UP_LABEL}
-          </ButtonLink>
-          <ButtonLink href={PROFESSIONALS_LINK.href} tone="light-outline">
-            Are you a professional?
           </ButtonLink>
         </div>
       </PhotoHero>

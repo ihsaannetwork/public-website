@@ -14,7 +14,7 @@ export function ResourcesIndex({ posts }: { posts: readonly BlogPostSummary[] })
 
       <div className="page-flow">
         {posts.length ? (
-          <PostSections posts={posts} />
+          <PostSections posts={posts} preview={3} />
         ) : (
           <Section labelledBy="posts-title">
             <SectionHeading id="posts-title" title="Latest writing" />

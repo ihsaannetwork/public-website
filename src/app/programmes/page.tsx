@@ -3,7 +3,7 @@ import { PhotoCards } from "@/components/photo-cards";
 import { ClosingCta } from "@/components/sections";
 import { PhotoHero, Section, SectionHeading } from "@/components/ui";
 import { PROGRAMME_PAGES } from "@/content/programmes";
-import { PROGRAMMES } from "@/content/site";
+import { GET_INVOLVED, PROGRAMMES } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata({
@@ -38,7 +38,11 @@ export default function ProgrammesPage() {
         </Section>
       </div>
 
-      <ClosingCta title="Find your next opportunity" />
+      <ClosingCta
+        title="Find your next opportunity"
+        explore={false}
+        getStarted={{ href: GET_INVOLVED.href, label: "Join the member portal" }}
+      />
     </>
   );
 }

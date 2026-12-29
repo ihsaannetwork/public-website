@@ -10,7 +10,6 @@ import {
   GET_INVOLVED,
   MEMBER_PORTAL_SIGNUP,
   MISSION,
-  PROFESSIONALS_LINK,
   TAGLINE,
   VISION,
   VISION_KEY_PHRASES,
@@ -57,9 +56,6 @@ export default async function Home() {
         intro={MISSION}
       >
         <div className="flex flex-wrap gap-3">
-          <ButtonLink href={PROFESSIONALS_LINK.href} tone="light-outline">
-            Are you a professional?
-          </ButtonLink>
           <ButtonLink href={GET_INVOLVED.href} tone="white">
             {MEMBER_PORTAL_SIGNUP.label}
           </ButtonLink>

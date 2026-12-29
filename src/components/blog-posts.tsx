@@ -4,6 +4,7 @@ import { CoverImage } from "@/components/blog-cover";
 import { MembersOnlyGate } from "@/components/members-only";
 import { PostCarousel } from "@/components/post-carousel";
 import { ButtonLink, Container, revealDelay, SectionFooterAction, SectionHeading } from "@/components/ui";
+import { memberPortalArticleUrls } from "@/content/site";
 import type { BlogPostSummary } from "@/lib/blog-catalog";
 import { cn } from "@/lib/utils";
 
@@ -150,6 +151,31 @@ export function BlogGrid({ posts, carousel = false }: PostListProps) {
   return <CardGrid label="Blogs" noun="blog" posts={posts} carousel={carousel} />;
 }
 
+/** The next few articles fading out behind a pointer to the member portal. The faded cards cannot be used. */
+function PortalCover({ posts, total }: { posts: readonly BlogPostSummary[]; total: number }) {
+  return (
+    <div className="relative mt-12">
+      <ul aria-hidden inert className="grid max-h-[22rem] gap-x-4 gap-y-12 overflow-hidden sm:grid-cols-2 lg:grid-cols-3">
+        {posts.map((post) => (
+          <li key={post.slug} className="min-w-0">
+            <PostCard post={post} />
+          </li>
+        ))}
+      </ul>
+      <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-page/60 via-page/85 to-page text-center">
+        <p className="max-w-md text-2xl leading-tight font-extrabold tracking-[-0.03em] text-balance text-ink sm:text-3xl">
+          View {total} more {total === 1 ? "article" : "articles"} in the member portal
+        </p>
+        <div className="mt-6 w-full sm:w-auto">
+          <ButtonLink href={memberPortalArticleUrls("/resources").signIn} external tone="accent">
+            Open the member portal
+          </ButtonLink>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const GROUPS = [
   { kind: "article", id: "articles", title: "Articles", more: "All articles", List: ArticleGrid, carousel: true },
   { kind: "blog", id: "blogs", title: "Blogs", more: "All blogs", List: BlogGrid, carousel: true },
@@ -158,11 +184,25 @@ const GROUPS = [
 /**
  * Articles, then blogs, each under its own title. A kind with nothing published is left out.
  * With `limit`, each block shows that many and links to the rest on `/resources`.
+ * With `preview`, articles past that many sit behind the member portal cover.
  */
-export function PostSections({ posts, limit, className }: { posts: readonly BlogPostSummary[]; limit?: number; className?: string }) {
+export function PostSections({
+  posts,
+  limit,
+  preview,
+  className,
+}: {
+  posts: readonly BlogPostSummary[];
+  limit?: number;
+  preview?: number;
+  className?: string;
+}) {
   return GROUPS.map(({ kind, id, title, more, List, carousel }) => {
     const matching = posts.filter((post) => post.kind === kind);
     if (!matching.length) return null;
+    // Blogs are open to everyone, so only articles are held back.
+    const shown = kind === "article" ? (limit ?? preview) : limit;
+    const covered = shown && !limit ? matching.slice(shown) : [];
     const moreLink = limit ? (
       <ButtonLink href={`/resources#${id}`} tone="accent">
         {more}
@@ -178,7 +218,8 @@ export function PostSections({ posts, limit, className }: { posts: readonly Blog
             action={moreLink}
           />
           <div className="mt-10">
-            <List posts={matching.slice(0, limit)} carousel={Boolean(limit) && carousel} />
+            <List posts={matching.slice(0, shown)} carousel={Boolean(limit) && carousel} />
+            {covered.length ? <PortalCover posts={covered.slice(0, 3)} total={covered.length} /> : null}
           </div>
           {moreLink ? <SectionFooterAction>{moreLink}</SectionFooterAction> : null}
         </Container>
