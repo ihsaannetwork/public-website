@@ -334,11 +334,14 @@ export function PhotoBand({
 export function ClosingCta({
   title,
   getStarted = GET_INVOLVED,
+  explore = true,
 }: {
   /** Written for the page, so each close follows from what the visitor just read. */
   title: string;
   /** Override only where the default would link a page to itself. */
-  getStarted?: { href: string; external?: boolean };
+  getStarted?: { href: string; external?: boolean; label?: string };
+  /** False on the programmes page, where the button would link to itself. */
+  explore?: boolean;
 }) {
   return (
     <section aria-labelledby="cta-title">
@@ -351,11 +354,13 @@ export function ClosingCta({
             {title}
           </h2>
           <div className="mt-8 flex flex-wrap justify-center gap-3 sm:mt-10">
-            <ButtonLink href="/programmes" tone="ghost">
-              Explore programmes
-            </ButtonLink>
+            {explore ? (
+              <ButtonLink href="/programmes" tone="ghost">
+                Explore programmes
+              </ButtonLink>
+            ) : null}
             <ButtonLink href={getStarted.href} external={getStarted.external} tone="accent">
-              Get started
+              {getStarted.label ?? "Get started"}
             </ButtonLink>
           </div>
         </div>

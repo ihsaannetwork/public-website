@@ -8,7 +8,6 @@ import {
   MEMBER_PORTAL_SIGNUP,
   MISSION,
   NAV_LINKS,
-  PROFESSIONALS_LINK,
   SOCIAL_LINKS,
   TAGLINE,
 } from "../content/site";
@@ -27,9 +26,7 @@ export function homeMarkdown(): string {
   return [
     `# ${TAGLINE}`,
     MISSION,
-    [link("Are you a professional?", PROFESSIONALS_LINK.href), link(MEMBER_PORTAL_SIGNUP.label, GET_INVOLVED.href)]
-      .map((item) => `- ${item}`)
-      .join("\n"),
+    `- ${link(MEMBER_PORTAL_SIGNUP.label, GET_INVOLVED.href)}`,
     section("Events", link("All events in the member portal", MEMBER_PORTAL_EVENTS_URL)),
     section("Articles and blogs", link("All writing", "/resources")),
     section(
