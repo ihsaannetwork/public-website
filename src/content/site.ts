@@ -158,8 +158,7 @@ export const PROGRAMMES: readonly Programme[] = [
   {
     slug: "mentorship",
     title: "Mentorship",
-    // Card filled with the My Muslim Mentor mark from the member portal (`public/partners/mmm-mark.png`).
-    photo: { src: "/media/mmm-mark-card-v3.webp", alt: "My Muslim Mentor mark", width: 1500, height: 2000 },
+    photo: { src: "/media/mmm-sticker-card-v2.webp", alt: "A My Muslim Mentor sticker on a purple table", width: 1200, height: 1600 },
   },
 ];
 
