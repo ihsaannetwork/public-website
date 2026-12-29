@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { PostCarousel } from "@/components/post-carousel";
 import { ButtonLink, Container, SectionFooterAction, SectionHeading } from "@/components/ui";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MEMBER_PORTAL_EVENTS_URL } from "@/content/site";
@@ -104,12 +105,47 @@ function SpotlightEvent({ event }: { event: EventView }) {
 
 const GROUP_TITLE = "mb-8 text-[1.75rem] leading-[1.1] font-extrabold tracking-[-0.035em] text-ink sm:text-4xl";
 
+/** A large poster with its title, time and place, all one link to the event. */
+function PosterCard({
+  event,
+  past = false,
+  heading: Heading = "h3",
+  titleClassName,
+}: {
+  event: EventView;
+  past?: boolean;
+  heading?: "h3" | "h4";
+  titleClassName?: string;
+}) {
+  return (
+    <Link
+      href={eventHref(event)}
+      className="group block rounded-[22px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+    >
+      <Poster event={event} className="rounded-[22px]" />
+      <Heading
+        className={cn(
+          "mt-4 leading-tight font-extrabold tracking-[-0.03em] text-ink group-hover:underline group-hover:underline-offset-4",
+          past ? "line-clamp-2 text-base sm:text-xl" : "text-2xl sm:text-3xl",
+          titleClassName,
+        )}
+      >
+        {event.title}
+      </Heading>
+      <p className="mt-2 text-sm leading-6 text-ink/65">
+        <When event={event} withYear={past} />
+        <span className="block truncate">{event.location}</span>
+      </p>
+    </Link>
+  );
+}
+
 /** Large posters, each one a link to its event. `past` cards carry the year. */
 function PosterGrid({
   events,
   label,
   past = false,
-  heading: Heading = "h3",
+  heading = "h3",
   className,
 }: {
   events: readonly EventView[];
@@ -122,24 +158,7 @@ function PosterGrid({
     <ul aria-label={label} className={cn("grid gap-x-4 gap-y-10 sm:grid-cols-2", past ? "grid-cols-2 lg:grid-cols-4" : "lg:grid-cols-3", className)}>
       {events.map((event) => (
         <li key={event.key} className="min-w-0">
-          <Link
-            href={eventHref(event)}
-            className="group block rounded-[22px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
-          >
-            <Poster event={event} className="rounded-[22px]" />
-            <Heading
-              className={cn(
-                "mt-4 leading-tight font-extrabold tracking-[-0.03em] text-ink group-hover:underline group-hover:underline-offset-4",
-                past ? "line-clamp-2 text-base sm:text-xl" : "text-2xl sm:text-3xl",
-              )}
-            >
-              {event.title}
-            </Heading>
-            <p className="mt-2 text-sm leading-6 text-ink/65">
-              <When event={event} withYear={past} />
-              <span className="block truncate">{event.location}</span>
-            </p>
-          </Link>
+          <PosterCard event={event} past={past} heading={heading} />
         </li>
       ))}
     </ul>
@@ -151,24 +170,44 @@ function EventListView({ events }: { events: readonly EventView[] }) {
   const past = events.filter((event) => !event.upcoming).slice(-PAST_LIMIT).reverse();
   return (
     <Container className="mt-10">
-      {/* Upcoming events follow the section title directly, so this heading is for structure only. */}
-      <h3 className="sr-only">Upcoming</h3>
-      {upcoming.length === 0 ? (
+      {upcoming.length ? (
+        <>
+          {/* Upcoming events follow the section title directly, so this heading is for structure only. */}
+          <h3 className="sr-only">Upcoming</h3>
+          {upcoming.length === 1 ? (
+            <ul aria-label="Upcoming events">
+              <li>
+                <SpotlightEvent event={upcoming[0]} />
+              </li>
+            </ul>
+          ) : (
+            // Phones show one upcoming event at a time. This list remounts with the tab, so it skips the scroll reveal.
+            <PostCarousel
+              label="Upcoming events"
+              noun="event"
+              reveal={false}
+              rowGap="gap-y-10"
+              // A third title line on one card would widen the gap above the buttons on every other card.
+              items={upcoming.map((event) => ({
+                key: event.key,
+                card: <PosterCard event={event} heading="h4" titleClassName="max-sm:line-clamp-2" />,
+              }))}
+            />
+          )}
+        </>
+      ) : past.length ? null : (
         <p className="border-y border-ink/10 py-10 text-2xl font-medium tracking-[-0.03em] text-ink">No upcoming events are scheduled yet.</p>
-      ) : upcoming.length === 1 ? (
-        <ul aria-label="Upcoming events">
-          <li>
-            <SpotlightEvent event={upcoming[0]} />
-          </li>
-        </ul>
-      ) : (
-        <PosterGrid events={upcoming} heading="h4" label="Upcoming events" />
       )}
       {past.length ? (
-        <div className="mt-10 sm:mt-16">
-          <h3 className={GROUP_TITLE}>Past events</h3>
-          <PosterGrid events={past} past heading="h4" label="Past events" />
-        </div>
+        upcoming.length ? (
+          <div className="mt-8 sm:mt-16">
+            <h3 className={GROUP_TITLE}>Past events</h3>
+            <PosterGrid events={past} past heading="h4" label="Past events" />
+          </div>
+        ) : (
+          // The section title already reads "Past events".
+          <PosterGrid events={past} past label="Past events" />
+        )
       ) : null}
     </Container>
   );
@@ -270,6 +309,7 @@ function EventCalendar({ events, today }: { events: readonly EventView[]; today:
 
 /** The home page's "Events" block: upcoming and recent event posters, or a month calendar. `events` is null when they could not be read. */
 export function EventsSection({ events, today }: { events: readonly EventView[] | null; today: string }) {
+  const pastOnly = Boolean(events?.length) && !events?.some((event) => event.upcoming);
   const allEvents = (
     <ButtonLink href={MEMBER_PORTAL_EVENTS_URL} external tone="accent">
       All events
@@ -281,7 +321,7 @@ export function EventsSection({ events, today }: { events: readonly EventView[] 
         <Container>
           <SectionHeading
             id="events-title"
-            title="Events"
+            title={pastOnly ? "Past events" : "Events"}
             reveal={false}
             action={
               events ? (
