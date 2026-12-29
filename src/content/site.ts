@@ -66,6 +66,9 @@ export const SUPPORT_PAGES: readonly (NavLink & { summary: string; photo: { src:
   },
 ];
 
+/** Its own menu item, so it is left out of the Support us dropdown. */
+const DONATE_LINK: NavLink = { href: "/support/donate", label: "Donate" };
+
 export const NAV_LINKS: readonly NavItem[] = [
   { href: "/about", label: "About", children: ABOUT_PAGES },
   {
@@ -75,7 +78,8 @@ export const NAV_LINKS: readonly NavItem[] = [
   },
   { href: "/impact", label: "Impact" },
   { href: "/resources", label: "Resources" },
-  { href: "/support", label: "Support us", children: SUPPORT_PAGES },
+  { href: "/support", label: "Support us", children: SUPPORT_PAGES.filter(({ href }) => href !== DONATE_LINK.href) },
+  DONATE_LINK,
   { href: "/contact", label: "Contact" },
 ];
 
