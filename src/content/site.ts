@@ -327,7 +327,7 @@ export const FAQS: readonly FaqItem[] = [
   {
     question: "What is IHSAAN?",
     answer:
-      "IHSAAN began with a simple belief: every Muslim student deserves equal access to the mentorship, networks and opportunities needed to build a meaningful career. The word Ihsaan means excellence, and we treat striving for the highest standard as a form of devotion to God. Today we work with students across universities in the UK and Ireland.",
+      "IHSAAN began with a simple belief: every Muslim student deserves the opportunity to unlock their dream career. The word Ihsaan means excellence, and we treat striving for the highest standard as a form of devotion to God. Today we work with students across universities in the UK and Ireland.",
   },
   {
     question: "What is the member portal?",
